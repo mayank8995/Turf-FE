@@ -1,5 +1,5 @@
-import { http, unwrap } from './client.js';
-import { normalizeBooking } from './bookings.js';
+import { http, unwrap } from "./client.js";
+import { normalizeBooking } from "./bookings.js";
 
 /**
  * GET /turfs/:id/slots?date=YYYY-MM-DD
@@ -14,7 +14,9 @@ import { normalizeBooking } from './bookings.js';
  * }>}
  */
 export async function getSlots(turfId, date, { signal } = {}) {
-  const d = unwrap(await http.get(`/turfs/${turfId}/slots`, { params: { date }, signal }));
+  const d = unwrap(
+    await http.get(`/turfs/${turfId}/slots`, { params: { date }, signal }),
+  );
   return {
     date: d.date,
     timezone: d.timezone,
@@ -38,7 +40,17 @@ export async function getSlots(turfId, date, { signal } = {}) {
  *  - RAIN_RISK_UNACKNOWLEDGED (409): rain chance is above the threshold; details.rainChance has it.
  *    Retry with acknowledgeRainRisk: true once the user has seen the warning.
  */
-export async function bookSlot(turfId, { date, startTime, acknowledgeRainRisk = false }) {
-  const res = await http.post(`/turfs/${turfId}/bookings`, { date, startTime, acknowledgeRainRisk });
-  return { booking: normalizeBooking(unwrap(res)), warning: res.data?.warning ?? null };
+export async function bookSlot(
+  turfId,
+  { date, startTime, acknowledgeRainRisk = false },
+) {
+  const res = await http.post(`/turfs/${turfId}/bookings`, {
+    date,
+    startTime,
+    acknowledgeRainRisk,
+  });
+  return {
+    booking: normalizeBooking(unwrap(res)),
+    warning: res.data?.warning ?? null,
+  };
 }
