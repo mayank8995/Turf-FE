@@ -13,9 +13,6 @@ rain for each slot, and book with a fair refund if rain spoils the game.
 
 This account owns several turfs, so you can try both sides: editing your turfs, and booking or cancelling slots.
 
-> The backend runs on Render's free tier and goes to sleep when idle. The first request after a quiet
-> spell can take up to a minute while it wakes up.
-
 ## Features
 
 1. **Turf listing:** add a turf (name, sports, address, city, price per hour, opening and closing time).
