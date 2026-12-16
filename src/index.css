@@ -927,8 +927,31 @@ textarea:focus {
   .nav-user {
     display: none;
   }
+  /* Two-row top bar: logo + action buttons on row 1, page links on row 2. */
+  .topbar-inner {
+    height: auto;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    padding-top: 0.625rem;
+    padding-bottom: 0.625rem;
+  }
   .nav {
-    gap: 0.5rem;
+    display: contents; /* its links and buttons join the top bar's own flex layout */
+  }
+  .nav > .btn {
+    order: 1;
+  }
+  .nav > a.btn {
+    margin-left: auto; /* pushes the buttons to the right of row 1 */
+  }
+  .topbar-inner::after {
+    content: '';
+    order: 2;
+    flex-basis: 100%; /* line break between the rows */
+  }
+  .nav > a:not(.btn) {
+    order: 3;
+    white-space: nowrap;
   }
   .page-head {
     flex-direction: column;
