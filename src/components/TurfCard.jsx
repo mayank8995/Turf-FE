@@ -58,8 +58,8 @@ export default function TurfCard({ turf, canEdit }) {
             </Link>
           )}
           {canEdit && turf.isActive && (
-            <Link to={`/turfs/${turf.id}/promote`} className="btn btn-secondary btn-sm">
-              Promote
+            <Link to={`/turfs/${turf.id}/promote`} className="btn btn-fb btn-sm" title="Post free slots to Facebook">
+              <span aria-hidden="true">📣</span> Promote
             </Link>
           )}
           <Link to={`/turfs/${turf.id}`} className="btn btn-primary btn-sm">

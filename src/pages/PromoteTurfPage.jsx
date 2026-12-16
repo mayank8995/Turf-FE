@@ -272,7 +272,7 @@ export default function PromoteTurfPage() {
                     {publish.error}
                   </div>
                 )}
-                <button className="btn btn-primary btn-block" onClick={() => doPublish(false)} disabled={publish.busy}>
+                <button className="btn btn-fb btn-block" onClick={() => doPublish(false)} disabled={publish.busy}>
                   {publish.busy ? 'Posting…' : 'Publish to Facebook'}
                 </button>
                 <p className="muted small center">The post goes live on the Page straight away.</p>

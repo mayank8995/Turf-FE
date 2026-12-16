@@ -169,8 +169,8 @@ export default function TurfDetailPage() {
           )}
           {user?.id === t.ownerId && (
             <span className="push-right row-tight">
-              <Link to={`/turfs/${t.id}/promote`} className="btn btn-primary btn-sm">
-                Promote on Facebook
+              <Link to={`/turfs/${t.id}/promote`} className="btn btn-fb btn-sm">
+                <span aria-hidden="true">📣</span> Promote on Facebook
               </Link>
               <Link to={`/turfs/${t.id}/edit`} className="btn btn-secondary btn-sm">
                 Edit turf

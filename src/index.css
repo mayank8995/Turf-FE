@@ -203,6 +203,18 @@ a {
   border-color: #b9c3bd;
   background: #fafbfa;
 }
+/* Facebook actions (promote a turf): Facebook blue, so it stands out from the green booking buttons. */
+.btn-fb {
+  background: #1877f2;
+  color: #fff;
+  box-shadow: 0 1px 2px rgb(24 119 242 / 35%);
+}
+.btn-fb:hover:not(:disabled) {
+  background: #0f62d0;
+}
+.btn-fb:focus-visible {
+  outline-color: #1877f255;
+}
 .btn-ghost {
   background: transparent;
   color: var(--muted);
