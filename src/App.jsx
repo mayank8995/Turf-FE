@@ -9,6 +9,7 @@ import EditTurfPage from './pages/EditTurfPage.jsx';
 import AuthPage from './pages/AuthPage.jsx';
 import TurfDetailPage from './pages/TurfDetailPage.jsx';
 import MyBookingsPage from './pages/MyBookingsPage.jsx';
+import PromoteTurfPage from './pages/PromoteTurfPage.jsx';
 
 export default function App() {
   return (
@@ -49,6 +50,14 @@ export default function App() {
               element={
                 <RequireAuth>
                   <EditTurfPage />
+                </RequireAuth>
+              }
+            />
+            <Route
+              path="turfs/:id/promote"
+              element={
+                <RequireAuth>
+                  <PromoteTurfPage />
                 </RequireAuth>
               }
             />

@@ -57,6 +57,11 @@ export default function TurfCard({ turf, canEdit }) {
               Edit
             </Link>
           )}
+          {canEdit && turf.isActive && (
+            <Link to={`/turfs/${turf.id}/promote`} className="btn btn-secondary btn-sm">
+              Promote
+            </Link>
+          )}
           <Link to={`/turfs/${turf.id}`} className="btn btn-primary btn-sm">
             See slots
           </Link>

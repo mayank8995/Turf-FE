@@ -14,3 +14,4 @@ export {
 } from './turfs.js';
 export { getSlots, bookSlot } from './slots.js';
 export { ACTIVE_STATUSES, listMyBookings, getRefundQuote, cancelBooking } from './bookings.js';
+export { previewPromotion, publishPromotion, listPromotions } from './promotions.js';
