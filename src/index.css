@@ -1095,3 +1095,9 @@ textarea:focus {
     grid-template-columns: 1fr;
   }
 }
+
+.sold-out-pill {
+  margin-left: 0.5rem;
+  background: var(--green-100);
+  color: var(--green-800);
+}

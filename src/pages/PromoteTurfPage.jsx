@@ -313,10 +313,17 @@ export default function PromoteTurfPage() {
               <li key={p.id} className="card booking-row promo-row">
                 <div>
                   <strong>{formatDateLong(p.date)}</strong>
+                  {p.soldOut && <span className="status-pill sold-out-pill">Sold out</span>}
                   <div className="muted small">
                     {p.slots.length} free slot{p.slots.length === 1 ? '' : 's'} · posted{' '}
                     {new Date(p.createdAt).toLocaleString(LOCALE, { dateStyle: 'medium', timeStyle: 'short' })}
                   </div>
+                  {p.lastEditedAt && (
+                    <div className="muted small" title="The post is edited automatically as slots get booked or freed">
+                      🔄 Auto-updated{' '}
+                      {new Date(p.lastEditedAt).toLocaleString(LOCALE, { dateStyle: 'medium', timeStyle: 'short' })}
+                    </div>
+                  )}
                 </div>
                 <StatsRow stats={p.stats} />
                 <div className="booking-right">

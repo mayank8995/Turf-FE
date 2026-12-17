@@ -40,6 +40,9 @@ function normalizePromotion(p) {
     message: p.message,
     createdAt: p.createdAt,
     postId: p.facebook?.postId,
+    // The backend edits the post as slots get booked or freed (Turf-BE promotionSync.service.js).
+    soldOut: Boolean(p.soldOut),
+    lastEditedAt: p.facebook?.lastEditedAt ?? null,
     permalinkUrl: p.stats?.permalinkUrl ?? p.facebook?.permalinkUrl ?? null,
     stats: p.stats ?? null,
   };
