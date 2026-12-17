@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { getTurf, listPromotions, previewPromotion, publishPromotion } from '../api';
+import { API_BASE_URL, getTurf, listPromotions, previewPromotion, publishPromotion } from '../api';
 import { useAuth } from '../lib/AuthContext.jsx';
 import { LOCALE, formatDateLong, formatTimeRange, nowInTimezone, parseDate, toDateStr } from '../lib/format.js';
 import RainChip from '../components/RainChip.jsx';
@@ -42,6 +42,80 @@ function hostOf(url) {
   } catch {
     return url;
   }
+}
+
+/**
+ * Facebook's share window: the owner posts it themselves, so the app needs no permissions.
+ * It shares the backend's preview link, which shows Facebook the turf name and free slots
+ * and sends people on to the booking page (this React app alone shows Facebook a blank card).
+ */
+function facebookShareUrl(turfId, date) {
+  const link = `${API_BASE_URL}/share/turfs/${encodeURIComponent(turfId)}?date=${date}`;
+  return `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(link)}`;
+}
+
+/**
+ * Copy text right away (synchronously) with a hidden text box. Returns false if the browser
+ * refuses. Unlike navigator.clipboard, this is done before a popup can take focus.
+ */
+function copyTextNow(text) {
+  const box = document.createElement('textarea');
+  box.value = text;
+  box.setAttribute('readonly', '');
+  box.style.position = 'fixed';
+  box.style.top = '-1000px';
+  box.style.opacity = '0';
+  document.body.appendChild(box);
+  const active = document.activeElement;
+  box.select();
+  let ok = false;
+  try {
+    ok = document.execCommand('copy');
+  } catch {
+    ok = false;
+  }
+  box.remove();
+  if (active instanceof HTMLElement) active.focus({ preventScroll: true });
+  return ok;
+}
+
+/** Open the share window as a popup; if the browser blocks it, the link opens in a new tab instead. */
+function openSharePopup(event) {
+  const popup = window.open(event.currentTarget.href, 'fb-share', 'width=600,height=640');
+  if (popup) {
+    popup.opener = null;
+    event.preventDefault();
+  }
+}
+
+/**
+ * A small notice at the top right of the screen. If the page is in the background (behind the
+ * Facebook popup), it waits until the user comes back, then hides after a few seconds, so
+ * it is never missed.
+ */
+function Toast({ message, onClose }) {
+  useEffect(() => {
+    let timer;
+    const startTimer = () => {
+      clearTimeout(timer);
+      timer = setTimeout(onClose, 4000);
+    };
+    if (document.hasFocus()) startTimer();
+    window.addEventListener('focus', startTimer);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('focus', startTimer);
+    };
+  }, [message, onClose]);
+
+  return (
+    <div className="toast" role="status" aria-live="polite">
+      <span>{message}</span>
+      <button type="button" className="toast-close" onClick={onClose} aria-label="Dismiss">
+        ×
+      </button>
+    </div>
+  );
 }
 
 /** Looks like a Facebook Page post, so the owner sees what players will see. */
@@ -101,6 +175,12 @@ export default function PromoteTurfPage() {
   const [publish, setPublish] = useState({ busy: false, done: null, error: '', conflict: null });
   const [history, setHistory] = useState({ loading: true, promotions: [], totals: null, warning: null, error: '' });
   const [refreshing, setRefreshing] = useState(false);
+  // 'manual' when the post text couldn't be copied for "Share on my own Page" (a successful
+  // copy shows a toast instead).
+  const [shareCopy, setShareCopy] = useState(null);
+  const [toast, setToast] = useState(null);
+  const closeToast = useCallback(() => setToast(null), []);
+  const copiedToast = 'Post text copied. Paste it into the Facebook window, then click Post.';
 
   useEffect(() => {
     getTurf(id)
@@ -137,6 +217,26 @@ export default function PromoteTurfPage() {
   function pickDate(value) {
     setDate(value);
     setPublish({ busy: false, done: null, error: '', conflict: null });
+    setShareCopy(null);
+  }
+
+  // Copy the post text, then open Facebook's share window in the same click (so it isn't
+  // blocked as a popup). The copy must finish before the popup opens: once the popup takes
+  // focus, the browser refuses clipboard writes from this page.
+  function shareOnOwnPage(event) {
+    const text = preview.data.message;
+    const copied = () => {
+      setShareCopy(null);
+      setToast({ id: Date.now(), message: copiedToast });
+    };
+    if (copyTextNow(text)) {
+      copied();
+    } else if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(text).then(copied, () => setShareCopy('manual'));
+    } else {
+      setShareCopy('manual');
+    }
+    openSharePopup(event);
   }
 
   async function doPublish(force = false) {
@@ -278,6 +378,36 @@ export default function PromoteTurfPage() {
                 <p className="muted small center">The post goes live on the Page straight away.</p>
               </>
             )}
+
+            {preview.data.link && (
+              <>
+                <a
+                  href={facebookShareUrl(id, date)}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="btn btn-secondary btn-block"
+                  onClick={shareOnOwnPage}
+                >
+                  Share on my own Page
+                </a>
+                {shareCopy === 'manual' ? (
+                  <div className="alert alert-warn" role="status">
+                    <p>Couldn't copy automatically. Select the text below, copy it, and paste it into Facebook.</p>
+                    <textarea
+                      className="share-copy-text"
+                      readOnly
+                      rows={8}
+                      value={preview.data.message}
+                      onFocus={(e) => e.target.select()}
+                    />
+                  </div>
+                ) : (
+                  <p className="muted small center">
+                    Copies the post text and opens Facebook, so you can post it on your own Page.
+                  </p>
+                )}
+              </>
+            )}
           </aside>
         </div>
       )}
@@ -338,6 +468,8 @@ export default function PromoteTurfPage() {
           </ul>
         </>
       )}
+
+      {toast && <Toast key={toast.id} message={toast.message} onClose={closeToast} />}
     </>
   );
 }
